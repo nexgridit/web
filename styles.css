@@ -1086,6 +1086,17 @@ a.node-card:hover {
   display: block;
 }
 
+.form-status.error {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #991B1B;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 /* Footer */
 .site-footer {
   background: #070D19;

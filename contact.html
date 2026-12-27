@@ -93,7 +93,11 @@
         <div class="quote-form-card">
           <h3>Request a Quote or Consultation</h3>
           <p>Fill out the form below and we'll respond promptly with next steps.</p>
-          <form id="quote-form">
+          <form id="quote-form" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="7bd40e43-a692-4e1e-b981-c24c335bb6f6" />
+            <input type="hidden" name="subject" value="New Project Inquiry — NexGrid IT" />
+            <input type="hidden" name="from_name" value="NexGrid IT Website" />
+            <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
             <div class="form-row">
               <div class="form-group">
                 <label for="name">Your Name</label>

@@ -96,13 +96,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (statusEl) {
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.textContent : '';
         const name = form.querySelector('#name').value.trim() || 'there';
         const service = selectEl ? selectEl.value : 'IT';
-        statusEl.textContent = `Thanks, ${name}! (Mockup preview) Your ${service} inquiry is ready to connect to email or a CRM once approved.`;
-        statusEl.classList.add('visible');
-        form.reset();
+
+        statusEl.classList.remove('visible', 'error');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+        }
+
+        try {
+          const formData = new FormData(form);
+          formData.set('subject', `New ${service} Inquiry — NexGrid IT`);
+          const payload = Object.fromEntries(formData);
+          if (payload.botcheck) {
+            return;
+          }
+
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            statusEl.textContent = `Thanks, ${name}! Your ${service} inquiry has been sent — we'll follow up shortly.`;
+            statusEl.classList.remove('error');
+            statusEl.classList.add('visible');
+            form.reset();
+          } else {
+            throw new Error(data.message || 'Submission failed');
+          }
+        } catch (err) {
+          statusEl.textContent = 'Sorry, something went wrong sending your inquiry. Please try again in a moment.';
+          statusEl.classList.add('visible', 'error');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        }
       });
     }
   }
